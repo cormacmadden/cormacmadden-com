@@ -3,9 +3,9 @@ import { getCollection, render } from 'astro:content';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 
 export async function getStaticPaths() {
-  // SHOW_DRAFTS=1 builds draft pages too (for the preview container only); they stay out of every listing.
-  const showDrafts = process.env.SHOW_DRAFTS === '1';
-  const projects = await getCollection('projects', ({ data }) => showDrafts || !data.draft);
+  // Drafts are built too, so they can be shared by link, but they stay out of every listing,
+  // the sitemap (astro.config.mjs) and search engines (noindex).
+  const projects = await getCollection('projects');
   return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
 }
 

@@ -14,9 +14,9 @@ const model = d.model ? models.find((m) => m.id === d.model) : undefined;
 const creditHtml = d.credit ? creditToHtml(d.credit) : '';
 const dates = d.dates.end === d.dates.start ? d.dates.start : `${d.dates.start} – ${d.dates.end ?? 'present'}`;
 ---
-<Base title={d.title} description={d.summary}>
+<Base title={d.title} description={d.summary} noindex={d.draft}>
   <article class="case-study">
-    {d.draft && <p class="draft-banner">Draft preview: this page is not published and is not linked from anywhere.</p>}
+    {d.draft && <p class="draft-banner">Draft: this page is a work in progress, with placeholder images, and isn't linked from anywhere on the site yet.</p>}
     <p class="muted"><a href="/work">← All work</a></p>
     <h1>{d.title}</h1>
     <p class="lead">{d.summary}</p>

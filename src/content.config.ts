@@ -38,6 +38,8 @@ const projects = defineCollection({
           representative: z.boolean().default(false), // label NDA-safe stand-in renders
         })
         .optional(),
+      /** Card image on listings, instead of the hero poster (and its hover clip). */
+      cover: z.object({ src: image(), alt: z.string() }).optional(),
       /** Extra images shown under "Gallery" on the case study page. */
       gallery: z
         .array(

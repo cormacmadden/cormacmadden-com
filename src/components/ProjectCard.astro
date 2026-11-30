@@ -3,10 +3,10 @@ import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 interface Props { project: CollectionEntry<'projects'> }
 const { project } = Astro.props;
-const { title, summary, tags, hero, gallery } = project.data;
-const thumb = hero?.poster ?? gallery[0]?.src;
-const thumbAlt = hero?.poster ? hero.alt : gallery[0]?.alt ?? '';
-const video = hero?.video;
+const { title, summary, tags, hero, gallery, cover } = project.data;
+const thumb = cover?.src ?? hero?.poster ?? gallery[0]?.src;
+const thumbAlt = cover ? cover.alt : hero?.poster ? hero.alt : gallery[0]?.alt ?? '';
+const video = cover ? undefined : hero?.video;
 ---
 <article class="card project-card" data-tags={tags.join('|')}>
   {thumb && (
