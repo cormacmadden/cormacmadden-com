@@ -1,0 +1,89 @@
+---
+title: McLaren F1 Interior Specs
+summary: The McLaren F1's interior in three specs, rendered from the same cameras in Unreal Engine 5, with a breakdown of how the materials are built.
+lenses: [real-time-3d]
+tags: [Unreal Engine, Automotive visualisation, Materials, Rendering]
+tier: 1
+dates: { start: "2026-12" }
+role: "Solo"
+stack: [Unreal Engine 5, Photoshop]
+credit: "Car model from [wirewheelsclub.com](https://wirewheelsclub.com). Materials built on Unreal's Automotive Materials pack. Material setup, specs, lighting, cameras and rendering by me."
+showcase: true
+draft: true
+hero:
+  # TODO (Cormac): hero render, ideally the widest interior shot in the strongest spec (2560px+).
+  poster: ../../assets/projects/mclaren-f1-interior/placeholder/cockpit-papaya.jpg
+  alt: The McLaren F1's central driving seat in the Papaya spec
+links:
+  - label: The McLaren F1 configurator this builds on
+    href: /work/mclaren-f1-unreal
+---
+
+import SpecCompare from '../../components/SpecCompare.astro';
+import LightSweep from '../../components/LightSweep.astro';
+
+{/* PLACEHOLDERS: every image below is a tinted copy of a configurator still. Replace with the real renders before publishing. */}
+import cockpitPapaya from '../../assets/projects/mclaren-f1-interior/placeholder/cockpit-papaya.jpg';
+import cockpitBlack from '../../assets/projects/mclaren-f1-interior/placeholder/cockpit-black.jpg';
+import cockpitBeige from '../../assets/projects/mclaren-f1-interior/placeholder/cockpit-beige.jpg';
+import sidePapaya from '../../assets/projects/mclaren-f1-interior/placeholder/interior-driver-side-papaya.jpg';
+import sideBlack from '../../assets/projects/mclaren-f1-interior/placeholder/interior-driver-side-black.jpg';
+import sideBeige from '../../assets/projects/mclaren-f1-interior/placeholder/interior-driver-side-beige.jpg';
+
+export const sweep = Object.values(import.meta.glob('../../assets/projects/mclaren-f1-interior/placeholder/sweep/*.jpg', { eager: true, import: 'default' }));
+
+## Context
+
+This page builds on the [McLaren F1 configurator](/work/mclaren-f1-unreal), with a closer focus on the interior: three specs rendered from the same cameras, so the only thing that changes is the materials.
+
+{/* TODO (Cormac): one or two lines on why: what you wanted each spec to say. */}
+
+## Three specs
+
+<SpecCompare
+  specs={[
+    { name: 'Papaya', swatch: '#e2702c', note: 'TODO: Papaya leather, contrast stitching, …' },
+    { name: 'Black', swatch: '#17171a', note: 'TODO: black leather and suede, carbon trim, …' },
+    { name: 'Beige', swatch: '#d8c6a4', note: 'TODO: beige leather, …' },
+  ]}
+  shots={[
+    { alt: 'The central driving seat from behind', images: [cockpitPapaya, cockpitBlack, cockpitBeige], wide: true },
+    { alt: 'The interior from the side, with the pedals and steering wheel', images: [sidePapaya, sideBlack, sideBeige] },
+  ]}
+/>
+
+{/* TODO: four shots in the end (see docs/mclaren-interior-shot-list.md): wide cockpit, driver seat detail, steering wheel, door card or passenger seat. */}
+
+## Light on the materials
+
+The camera stays still while the light turns around the car, so you can see how each surface answers it: the sheen on the leather, the nap of the suede, and the weave in the carbon fibre catching and losing the light.
+
+<LightSweep frames={sweep} alt="Close-up of the interior with the light moving across it" caption="Placeholder: a fake highlight over a configurator still. The real version is a path-traced sequence." />
+
+## How the materials are built
+
+The materials start from Unreal's Automotive Materials pack. Each spec is a set of material instances on the same masters, so a new spec is a change of parameters, not a new material.
+
+{/* TODO (Cormac): one block per material, each with a graph or instance screenshot. Keep what you actually changed from the pack. */}
+
+### Leather
+
+{/* TODO: base colour and roughness, the grain normal and its scale, how the stitching is done (decal, mesh or texture). Screenshot: the instance parameters. */}
+
+### Suede
+
+{/* TODO: sheen or fuzz setup, the normal, how it differs from the leather. Screenshot: the graph section that gives the sheen. */}
+
+### Carbon fibre
+
+{/* TODO: the weave (texture or procedural), the clear coat over it, anisotropy if used. Screenshot: the graph. */}
+
+### Metal and brightwork
+
+{/* TODO: the pedals, gear lever and switchgear: brushed or polished, any anisotropy. */}
+
+## Rendering
+
+The stills are rendered with Unreal's path tracer, exported as raw 32-bit HDR images, then graded in Photoshop and exported for the web.
+
+{/* TODO (Cormac): path tracer samples, denoiser, light setup (HDRI plus any area lights), how the sweep sequence was rendered. */}

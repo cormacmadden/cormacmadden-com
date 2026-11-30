@@ -16,6 +16,7 @@ const dates = d.dates.end === d.dates.start ? d.dates.start : `${d.dates.start} 
 ---
 <Base title={d.title} description={d.summary}>
   <article class="case-study">
+    {d.draft && <p class="draft-banner">Draft preview: this page is not published and is not linked from anywhere.</p>}
     <p class="muted"><a href="/work">← All work</a></p>
     <h1>{d.title}</h1>
     <p class="lead">{d.summary}</p>
@@ -132,6 +133,7 @@ const dates = d.dates.end === d.dates.start ? d.dates.start : `${d.dates.start} 
 </Base>
 
 <style>
+  .draft-banner { padding: 0.6rem 0.9rem; border: 1px dashed var(--muted); border-radius: var(--radius); font-size: 0.9rem; }
   .actions.live { align-items: center; margin-top: 1.25rem; }
   .actions.live .muted { font-size: 0.9rem; }
   .hero { margin: 2rem 0; }
@@ -143,7 +145,9 @@ const dates = d.dates.end === d.dates.start ? d.dates.start : `${d.dates.start} 
   .tldr dt { font-weight: 600; }
   .tldr dd { margin: 0; }
   .tldr .stack { margin: 0; }
-  .prose { max-width: 46rem; }
+  /* Text stays at a readable width; .breakout blocks (spec comparisons, light sweeps) use the full page. */
+  .prose > :global(*) { max-width: 46rem; }
+  .prose > :global(.breakout) { max-width: none; }
   .model-section { margin-top: 2rem; }
   .gallery { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
   .gallery figure { margin: 0; }

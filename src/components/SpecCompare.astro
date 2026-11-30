@@ -1,0 +1,108 @@
+---
+/**
+ * The same camera angles rendered in several specs. One row of spec buttons switches
+ * every shot at once, with a crossfade, so the specs can be compared like for like.
+ *
+ * <SpecCompare
+ *   specs={[{ name: 'Papaya', swatch: '#e8742a' }, { name: 'Black', swatch: '#151515' }]}
+ *   shots={[{ alt: 'Driver seat', images: [papayaSeat, blackSeat] }]}
+ * />
+ * Each shot's images are in the same order as specs.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Spec { name: string; swatch?: string; note?: string }
+interface Shot { alt: string; caption?: string; images: ImageMetadata[]; wide?: boolean }
+interface Props { specs: Spec[]; shots: Shot[] }
+const { specs, shots } = Astro.props;
+
+for (const s of shots) {
+  if (s.images.length !== specs.length) throw new Error(`SpecCompare: "${s.alt}" has ${s.images.length} images for ${specs.length} specs`);
+}
+---
+<div class="spec-compare breakout" data-spec-compare>
+  <div class="spec-bar" role="group" aria-label="Interior spec">
+    {specs.map((spec, i) => (
+      <button type="button" class="spec-btn" data-spec={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+        {spec.swatch && <span class="swatch" style={`background:${spec.swatch}`} aria-hidden="true"></span>}
+        {spec.name}
+      </button>
+    ))}
+  </div>
+  {specs.some((s) => s.note) && (
+    <p class="spec-notes muted">
+      {specs.map((spec, i) => spec.note && <span data-spec-note={i} hidden={i !== 0}>{spec.note}</span>)}
+    </p>
+  )}
+  <div class="spec-shots">
+    {shots.map((shot) => (
+      <figure class:list={['spec-shot', { wide: shot.wide }]}>
+        <div class="stack">
+          {shot.images.map((img, i) => (
+            <Image
+              src={img}
+              alt={`${shot.alt}, ${specs[i].name} spec`}
+              widths={shot.wide ? [960, 1600, 2400] : [640, 1280, 1920]}
+              sizes={shot.wide ? '(max-width: 90rem) 100vw, 88rem' : '(max-width: 40rem) 100vw, 44rem'}
+              loading="lazy"
+              data-spec-img={i}
+              class:list={{ active: i === 0 }}
+              aria-hidden={i === 0 ? undefined : 'true'}
+            />
+          ))}
+        </div>
+        {shot.caption && <figcaption class="muted">{shot.caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-spec-compare]').forEach((root) => {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.spec-btn')];
+    const select = (n: number) => {
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+      root.querySelectorAll<HTMLElement>('[data-spec-img]').forEach((img) => {
+        const on = Number(img.dataset.specImg) === n;
+        img.classList.toggle('active', on);
+        if (on) { img.removeAttribute('aria-hidden'); img.setAttribute('loading', 'eager'); }
+        else img.setAttribute('aria-hidden', 'true');
+      });
+      root.querySelectorAll<HTMLElement>('[data-spec-note]').forEach((el) => { el.hidden = Number(el.dataset.specNote) !== n; });
+    };
+    buttons.forEach((b, i) => b.addEventListener('click', () => select(i)));
+    // Once the block is near the screen, fetch the other specs so switching is instant.
+    new IntersectionObserver((entries, obs) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      root.querySelectorAll('img[loading="lazy"]').forEach((img) => img.setAttribute('loading', 'eager'));
+      obs.disconnect();
+    }, { rootMargin: '600px' }).observe(root);
+  });
+</script>
+
+<style>
+  .spec-compare { margin: 2rem 0; }
+  .spec-bar {
+    position: sticky; top: 0.75rem; z-index: 2; display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.3rem;
+    border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--bg, #fff) 85%, transparent);
+    backdrop-filter: blur(8px);
+  }
+  .spec-btn {
+    display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.95rem; border: 0; border-radius: 999px;
+    background: transparent; color: inherit; font: inherit; font-size: 0.95rem; cursor: pointer;
+  }
+  .spec-btn[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
+  .spec-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .swatch { width: 0.9rem; height: 0.9rem; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(127 127 127 / 0.5); }
+  .spec-notes { margin: 0.75rem 0 0; font-size: 0.9rem; }
+  .spec-shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 1rem; }
+  .spec-shot { margin: 0; }
+  .spec-shot.wide { grid-column: 1 / -1; }
+  .stack { display: grid; border-radius: var(--radius); overflow: hidden; background: var(--border); }
+  .stack :global(img) { grid-area: 1 / 1; width: 100%; height: auto; opacity: 0; transition: opacity 0.45s ease; }
+  .stack :global(img.active) { opacity: 1; }
+  figcaption { font-size: 0.85rem; margin-top: 0.5rem; }
+  @media (max-width: 40rem) { .spec-shots { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .stack :global(img) { transition: none; } }
+</style>

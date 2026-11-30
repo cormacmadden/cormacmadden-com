@@ -1,0 +1,83 @@
+---
+/**
+ * A still where the light follows the pointer: a fixed camera rendered as a sequence
+ * while the light (or HDRI) rotates, and the pointer's position across the image picks
+ * the frame. On touch screens, drag across it. Frames load only when it nears the screen.
+ *
+ * <LightSweep frames={Object.values(import.meta.glob('…/sweep/*.jpg', { eager: true, import: 'default' }))} alt="…" />
+ */
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+
+interface Props { frames: ImageMetadata[]; alt: string; caption?: string; width?: number }
+const { frames, alt, caption, width = 1920 } = Astro.props;
+if (frames.length < 2) throw new Error('LightSweep needs at least two frames');
+
+const mid = Math.floor(frames.length / 2);
+const urls = await Promise.all(frames.map(async (f) => (await getImage({ src: f, width: Math.min(width, f.width), format: 'webp', quality: 85 })).src));
+---
+<figure class="light-sweep breakout" data-light-sweep data-frames={JSON.stringify(urls)} data-start={mid}>
+  <div class="surface">
+    <Image src={frames[mid]} alt={alt} widths={[960, Math.min(width, frames[mid].width)]} sizes="(max-width: 90rem) 100vw, 88rem" format="webp" quality={85} loading="lazy" />
+    <span class="hint" aria-hidden="true">Move or drag across the image to sweep the light</span>
+  </div>
+  {caption && <figcaption class="muted">{caption}</figcaption>}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-light-sweep]').forEach((fig) => {
+    const urls: string[] = JSON.parse(fig.dataset.frames ?? '[]');
+    const img = fig.querySelector('img')!;
+    const surface = fig.querySelector<HTMLElement>('.surface')!;
+    let current = Number(fig.dataset.start ?? 0);
+    let ready = false;
+
+    const load = () => {
+      let left = urls.length;
+      const done = () => { if (--left === 0) { ready = true; fig.classList.add('ready'); } };
+      urls.forEach((u) => { const im = new Image(); im.onload = im.onerror = done; im.src = u; });
+    };
+    new IntersectionObserver((entries, obs) => {
+      if (entries.some((e) => e.isIntersecting)) { load(); obs.disconnect(); }
+    }, { rootMargin: '400px' }).observe(fig);
+
+    const show = (clientX: number) => {
+      if (!ready) return;
+      const r = surface.getBoundingClientRect();
+      const t = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      const n = Math.round(t * (urls.length - 1));
+      if (n === current) return;
+      current = n;
+      img.removeAttribute('srcset');
+      img.src = urls[n];
+      fig.classList.add('touched');
+    };
+    surface.addEventListener('pointermove', (e) => show(e.clientX));
+    surface.addEventListener('pointerdown', (e) => show(e.clientX));
+    // Arrow keys for keyboard users.
+    surface.tabIndex = 0;
+    surface.addEventListener('keydown', (e) => {
+      if (!ready || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault();
+      current = Math.min(urls.length - 1, Math.max(0, current + (e.key === 'ArrowRight' ? 1 : -1)));
+      img.removeAttribute('srcset');
+      img.src = urls[current];
+      fig.classList.add('touched');
+    });
+  });
+</script>
+
+<style>
+  .light-sweep { margin: 2rem 0; }
+  .surface { position: relative; border-radius: var(--radius); overflow: hidden; background: var(--border); cursor: ew-resize; touch-action: pan-y; }
+  .surface:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .surface :global(img) { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+  .hint {
+    position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%); padding: 0.4rem 0.85rem; border-radius: 999px;
+    background: rgb(0 0 0 / 0.55); color: #fff; font-size: 0.85rem; white-space: nowrap; backdrop-filter: blur(4px);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .light-sweep.ready .hint { opacity: 1; }
+  .light-sweep.touched .hint { opacity: 0; }
+  figcaption { font-size: 0.85rem; margin-top: 0.5rem; }
+</style>
